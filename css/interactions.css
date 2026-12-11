@@ -1,0 +1,1428 @@
+/* interactions.css — Liquid Glass × Obsidian Micro-Glass のレイアウトと動画由来のマイクロインタラクションを定義するスタイルシート */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 背景：虹色リキッドオーブ＋微細スタジオグリッド ── */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--bg-gradient);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--bg-grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-color) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* ライトモードの流動リボン光（IMG_5510.png の屈折波形を再現） */
+.liquid-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(52px);
+  opacity: 0.72;
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+
+.liquid-orb--1 {
+  width: 520px;
+  height: 360px;
+  top: -80px;
+  left: 8%;
+  background: radial-gradient(circle, rgba(165, 200, 255, 0.78), rgba(216, 212, 255, 0.35), transparent 72%);
+}
+
+.liquid-orb--2 {
+  width: 460px;
+  height: 460px;
+  bottom: -120px;
+  right: 6%;
+  background: radial-gradient(circle, rgba(167, 243, 208, 0.56), rgba(147, 197, 253, 0.32), transparent 70%);
+  animation-delay: -6s;
+}
+
+[data-theme="dark"] .liquid-orb {
+  opacity: 0.25;
+}
+
+@keyframes orbDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, 18px, 0) scale(1.07); }
+}
+
+/* ── ページ全体レイアウト ── */
+.studio-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 20px 18px 116px;
+}
+
+/* ── メインの浮遊ガラスウィンドウ（IMG_5510.png 構成） ── */
+.glass-window {
+  position: relative;
+  background: var(--glass-window);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window), var(--highlight-specular);
+  padding: 18px 20px 24px;
+}
+
+/* ── トップバー（ウィンドウ信号ドット ＋ タイトル ＋ Theme Switch） ── */
+.window-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.window-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.traffic-lights {
+  display: inline-flex;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-pill);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--highlight-specular);
+}
+
+.traffic-lights span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: block;
+}
+
+.dot-red { background: #ff5f57; }
+.dot-yellow { background: #febc2e; }
+.dot-green { background: #28c840; }
+
+.brand-titles {
+  min-width: 0;
+}
+
+.brand-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-mint-deep);
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .brand-kicker {
+  color: var(--accent-mint);
+}
+
+.brand-title {
+  margin: 2px 0 0;
+  font-size: clamp(18px, 2.3vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--signal-ok-bg);
+  border: 1px solid var(--signal-ok-border);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.privacy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal-ok);
+  box-shadow: 0 0 8px var(--signal-ok);
+}
+
+/* ── 動画由来「Theme Switch」（太陽⇄月モーフィング） ── */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-glass);
+  background: var(--glass-pill);
+  box-shadow: var(--shadow-card), var(--highlight-specular);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring), border-color 0.2s ease;
+}
+
+.theme-switch:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-selection);
+}
+
+.theme-switch-orb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  color: #ffffff;
+  font-size: 13px;
+  transition: transform 0.45s var(--ease-spring), background 0.35s ease;
+}
+
+[data-theme="dark"] .theme-switch-orb {
+  background: linear-gradient(135deg, #312e81, #60a5fa);
+  transform: rotate(360deg);
+}
+
+/* ── ガラスウィンドウ内部 2カラム（左浮遊ドック ＋ 右メイン作業台） ── */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+/* IMG_5510.png 左側の縦型浮遊ガラスドック */
+.glass-dock {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px;
+  border-radius: 22px;
+  background: var(--glass-elevated);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-float), var(--highlight-specular);
+}
+
+.dock-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dock-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.dock-btn:hover {
+  background: var(--glass-pill);
+  transform: translateY(-2px);
+}
+
+.dock-btn.is-active {
+  background: var(--accent-blue-soft);
+  border-color: var(--border-selection);
+  color: var(--accent-blue);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.16);
+}
+
+.main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* ── 共通ガラスカード＆セクション ── */
+.glass-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  background: var(--glass-surface);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-card), var(--highlight-specular);
+  padding: 18px;
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* IMG_5510.png 下部の青い選択アンカー枠を再現（主役カード用） */
+.selection-anchor {
+  position: relative;
+  border: 1.5px solid var(--border-selection);
+}
+
+.selection-anchor::before,
+.selection-anchor::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #ffffff;
+  border: 2px solid var(--accent-blue);
+  pointer-events: none;
+}
+
+.selection-anchor::before { top: -5px; left: -5px; }
+.selection-anchor::after { bottom: -5px; right: -5px; }
+
+/* ── セクション見出し ── */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.section-step-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.section-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── 動画由来「Upload」ヒーローカード（最初に3秒体験） ── */
+.upload-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 18px;
+  border-radius: 18px;
+  border: 2px dashed rgba(59, 130, 246, 0.36);
+  background: var(--glass-inset);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+}
+
+.dropzone:hover,
+.dropzone.is-dragover {
+  transform: translateY(-2px);
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.upload-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-card), var(--highlight-specular);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.upload-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.demo-launch-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--highlight-specular);
+}
+
+.demo-launch-panel h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.demo-launch-panel p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* ── 動画由来「Magnetic」ボタン ── */
+.btn-magnetic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--accent-gradient);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(59, 130, 246, 0.26);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 14px 28px rgba(16, 185, 129, 0.34);
+}
+
+.btn-glass {
+  background: var(--glass-pill);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-card), var(--highlight-specular);
+}
+
+.btn-glass:hover {
+  border-color: var(--border-selection);
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.btn-magnetic:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ── 動画由来「Spring Segmented」（バネで滑る切替タブ） ── */
+.spring-segmented {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-inset);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  gap: 2px;
+}
+
+.spring-segmented-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12), var(--highlight-specular);
+  transition: transform 0.36s var(--ease-spring), width 0.36s var(--ease-spring);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .spring-segmented-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.spring-segmented button {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+  min-width: 0;
+}
+
+.spring-segmented button.is-selected {
+  color: var(--text-primary);
+}
+
+/* ── 動画由来「Radar」解析スキャンオーバーレイ ── */
+.radar-banner {
+  display: none;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-selection);
+  margin-top: 12px;
+}
+
+.radar-banner.is-visible {
+  display: flex;
+}
+
+.radar-ring {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-blue);
+  background: radial-gradient(circle, var(--accent-blue-soft) 0%, transparent 72%);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.radar-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.65), transparent 110deg);
+  border-radius: 50%;
+  animation: radarSpin 1.1s linear infinite;
+}
+
+.radar-ring::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1px dashed var(--accent-mint);
+}
+
+@keyframes radarSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 総合診断サマリー ＋ Step Track ── */
+.summary-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+}
+
+.score-ring {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--signal-ok) calc(var(--score-pct, 0) * 1%), var(--track-bg) 0);
+  position: relative;
+}
+
+.score-ring-inner {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--glass-surface-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-unit {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.summary-counts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.signal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.signal-chip--ok {
+  background: var(--signal-ok-bg);
+  border: 1px solid var(--signal-ok-border);
+  color: var(--signal-ok);
+}
+
+.signal-chip--warn {
+  background: var(--signal-warn-bg);
+  border: 1px solid var(--signal-warn-border);
+  color: var(--signal-warn);
+}
+
+.signal-chip--danger {
+  background: var(--signal-danger-bg);
+  border: 1px solid var(--signal-danger-border);
+  color: var(--signal-danger);
+}
+
+/* ── 7指標 比較カードグリッド（推奨数値 vs 現状数値 ＋ Tilt Card） ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.metric-card {
+  position: relative;
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-card), var(--highlight-specular);
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-card[data-level="ok"] { border-left: 4px solid var(--signal-ok); }
+.metric-card[data-level="warn"] { border-left: 4px solid var(--signal-warn); }
+.metric-card[data-level="danger"] { border-left: 4px solid var(--signal-danger); }
+
+.metric-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.metric-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.metric-compare-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--glass-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.metric-col-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.metric-col-value {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.metric-col-value.is-after {
+  color: var(--signal-ok);
+  font-size: 12px;
+}
+
+.metric-bar-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--track-bg);
+  overflow: hidden;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.5s var(--ease-spring);
+}
+
+.metric-bar-fill[data-level="ok"] { background: var(--signal-ok); }
+.metric-bar-fill[data-level="warn"] { background: var(--signal-warn); }
+.metric-bar-fill[data-level="danger"] { background: var(--signal-danger); }
+
+.metric-message {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.metric-guide details {
+  border-radius: 10px;
+  background: var(--glass-inset);
+  padding: 6px 10px;
+}
+
+.metric-guide summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
+.metric-guide ol {
+  margin: 6px 0 2px;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* ── 波形キャンバス ＋ カラーピン打ちリスト ── */
+.waveform-wrap {
+  position: relative;
+  border-radius: 16px;
+  background: var(--glass-inset);
+  border: 1px solid var(--border-subtle);
+  padding: 12px;
+  overflow: hidden;
+}
+
+#waveform-canvas {
+  width: 100%;
+  height: 156px;
+  display: block;
+  cursor: pointer;
+}
+
+.pin-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.pin-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pin-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pin-dot--sibilance { background: #f59e0b; }
+.pin-dot--plosive { background: #ef4444; }
+.pin-dot--click { background: #38bdf8; }
+.pin-dot--clip { background: #ec4899; }
+
+.event-pins-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.pin-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+}
+
+.pin-jump-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-selection);
+}
+
+/* ── 3大ノイズ除去スタジオ ＋ Breath Orb（声質保護メーター） ── */
+.cleaner-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.breath-orb-card {
+  border-radius: 18px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-card), var(--highlight-specular);
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.breath-orb-visual {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.9), rgba(16, 185, 129, 0.28) 60%, rgba(59, 130, 246, 0.36));
+  border: 2px solid var(--signal-ok-border);
+  box-shadow: 0 0 28px var(--signal-ok-bg);
+  animation: breathPulse 3.2s ease-in-out infinite;
+}
+
+.breath-orb-visual[data-level="warn"] {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.85), rgba(245, 158, 11, 0.34) 65%, rgba(239, 68, 68, 0.22));
+  border-color: var(--signal-warn-border);
+  box-shadow: 0 0 28px var(--signal-warn-bg);
+}
+
+.breath-orb-visual[data-level="danger"] {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.8), rgba(239, 68, 68, 0.45) 68%, rgba(185, 28, 28, 0.35));
+  border-color: var(--signal-danger-border);
+  box-shadow: 0 0 32px var(--signal-danger-bg);
+}
+
+@keyframes breathPulse {
+  0%, 100% { transform: scale(0.97); }
+  50% { transform: scale(1.03); }
+}
+
+.breath-orb-pct {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.breath-orb-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.cleaner-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.dsp-module {
+  border-radius: 16px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dsp-module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dsp-module-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* スイッチ */
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle-switch input {
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--track-bg);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.toggle-switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.toggle-switch input:checked {
+  background: var(--signal-ok);
+}
+
+.toggle-switch input:checked::after {
+  transform: translateX(16px);
+}
+
+/* ── 動画由来「Elastic Slider / Notch Slider」 ── */
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.slider-head label {
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: var(--accent-blue);
+}
+
+.elastic-range-wrap {
+  position: relative;
+  padding: 3px 0;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.elastic-range-wrap.is-stretching-left {
+  transform: scaleX(1.03) translateX(-2px);
+}
+
+.elastic-range-wrap.is-stretching-right {
+  transform: scaleX(1.03) translateX(2px);
+}
+
+input[type="range"].studio-range {
+  width: 100%;
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+  height: 6px;
+}
+
+.notch-marks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.safety-lock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--glass-inset);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* ── 動画由来「Mini Player ＋ Wave Bars ＋ Bulge Volume」 ── */
+.mini-player-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(940px, calc(100vw - 24px));
+  z-index: 40;
+  border-radius: 999px;
+  background: var(--glass-elevated);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-float), var(--highlight-specular);
+  padding: 9px 16px;
+  display: grid;
+  grid-template-columns: auto auto minmax(120px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.play-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.play-circle-btn:hover {
+  transform: scale(1.06);
+}
+
+.wave-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+
+.wave-bars span {
+  width: 3px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent-mint);
+  transition: height 0.12s ease;
+}
+
+.wave-bars.is-playing span:nth-child(1) { animation: barDance 0.55s ease-in-out infinite alternate; }
+.wave-bars.is-playing span:nth-child(2) { animation: barDance 0.42s ease-in-out 0.12s infinite alternate; }
+.wave-bars.is-playing span:nth-child(3) { animation: barDance 0.61s ease-in-out 0.2s infinite alternate; }
+.wave-bars.is-playing span:nth-child(4) { animation: barDance 0.48s ease-in-out 0.05s infinite alternate; }
+.wave-bars.is-playing span:nth-child(5) { animation: barDance 0.58s ease-in-out 0.16s infinite alternate; }
+
+@keyframes barDance {
+  from { height: 5px; }
+  to { height: 20px; }
+}
+
+.player-time {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Bulge Volume */
+.bulge-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.bulge-volume.is-active {
+  transform: scale(1.08);
+  background: var(--accent-blue-soft);
+}
+
+.bulge-volume input {
+  width: 72px;
+  accent-color: var(--accent-mint);
+}
+
+/* ── ⓘ 例え話ツールチップ ── */
+.info-tip-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--glass-pill);
+  color: var(--accent-blue);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.info-tip-popover {
+  position: fixed;
+  z-index: 100;
+  max-width: 290px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  border: 1px solid var(--border-selection);
+  box-shadow: var(--shadow-float);
+  font-size: 12.5px;
+  line-height: 1.55;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(4px) scale(0.97);
+  transition: opacity 0.16s ease, transform 0.16s var(--ease-spring);
+}
+
+.info-tip-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ── 動画由来「Toast」スプリング通知 ── */
+.toast-container {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-pill {
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-selection);
+  box-shadow: var(--shadow-float);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  animation: toastIn 0.34s var(--ease-spring);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── 書き出し＆Reverb Lab次の一手導線 ── */
+.export-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.next-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.next-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: var(--glass-surface-strong);
+  border: 1px solid var(--border-glass);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+}
+
+.next-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-selection);
+}
+
+.next-link-card strong {
+  font-size: 13.5px;
+  color: var(--accent-mint-deep);
+}
+
+[data-theme="dark"] .next-link-card strong {
+  color: var(--accent-mint);
+}
+
+.next-link-card span {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ── レスポンシブ（スマホ 390px 対応） ── */
+@media (max-width: 860px) {
+  .studio-shell {
+    padding: 10px 10px 128px;
+  }
+
+  .glass-window {
+    padding: 14px 12px 20px;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+
+  .window-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .glass-dock {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .dock-btn {
+    width: 100%;
+    height: 46px;
+    padding: 4px 2px;
+  }
+
+  .upload-hero,
+  .cleaner-layout,
+  .summary-strip,
+  .metrics-grid,
+  .cleaner-modules,
+  .next-steps-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glass-card,
+  .metric-card,
+  .dsp-module,
+  .breath-orb-card,
+  .demo-launch-panel,
+  .dropzone {
+    min-width: 0;
+    max-width: 100%;
+    padding: 14px 12px;
+  }
+
+  .brand-title {
+    font-size: 16.5px;
+    overflow-wrap: anywhere;
+  }
+
+  .upload-pill-badge {
+    max-width: 100%;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .export-row > div {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .btn-magnetic {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .spring-segmented {
+    display: grid;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .spring-segmented button {
+    padding: 7px 4px;
+    font-size: 10.5px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .metric-compare-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mini-player-dock {
+    border-radius: 18px;
+    grid-template-columns: auto 1fr auto;
+    row-gap: 8px;
+    padding: 10px 12px;
+    width: calc(100vw - 16px);
+  }
+
+  .mini-player-dock .spring-segmented {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .bulge-volume {
+    display: none;
+  }
+}
+
+/* ── モーション軽減設定への配慮 ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

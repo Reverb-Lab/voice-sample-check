@@ -1,0 +1,125 @@
+/* design-tokens.css — ライト（Iridescent Liquid Glass）とダーク（Obsidian Micro-Glass）の見た目トークンを定義するスタイルシート */
+
+:root {
+  /* ── タイポグラフィ（文字の書体設定） ── */
+  --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "BIZ UDPGothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ── 共通サイズ・丸み ── */
+  --radius-window: 28px;
+  --radius-card: 20px;
+  --radius-pill: 9999px;
+  --radius-control: 14px;
+
+  /* ── アニメーション（バネのような動きの曲線） ── */
+  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── ステータスカラー（信号機：緑・黄・赤） ── */
+  --signal-ok: #10b981;
+  --signal-ok-bg: rgba(16, 185, 129, 0.14);
+  --signal-ok-border: rgba(16, 185, 129, 0.36);
+
+  --signal-warn: #f59e0b;
+  --signal-warn-bg: rgba(245, 158, 11, 0.14);
+  --signal-warn-border: rgba(245, 158, 11, 0.38);
+
+  --signal-danger: #ef4444;
+  --signal-danger-bg: rgba(239, 68, 68, 0.14);
+  --signal-danger-border: rgba(239, 68, 68, 0.38);
+
+  /* ── デフォルト（ライト：IMG_5510.png 準拠 Iridescent Liquid Glass） ── */
+  --bg-canvas: #eef2fb;
+  --bg-gradient: radial-gradient(circle at 14% 18%, rgba(196, 214, 255, 0.85) 0%, transparent 45%),
+                 radial-gradient(circle at 82% 24%, rgba(216, 212, 255, 0.78) 0%, transparent 46%),
+                 radial-gradient(circle at 52% 84%, rgba(196, 244, 232, 0.72) 0%, transparent 50%),
+                 linear-gradient(145deg, #f6f8fe 0%, #e7ecf9 48%, #e4effb 100%);
+  --bg-grid-color: rgba(110, 134, 190, 0.08);
+
+  /* ガラスの質感（白みがかった半透明＋虹色エッジ） */
+  --glass-window: rgba(255, 255, 255, 0.56);
+  --glass-surface: rgba(255, 255, 255, 0.68);
+  --glass-surface-strong: rgba(255, 255, 255, 0.86);
+  --glass-elevated: rgba(255, 255, 255, 0.78);
+  --glass-pill: rgba(255, 255, 255, 0.72);
+  --glass-inset: rgba(233, 240, 253, 0.66);
+
+  --border-glass: rgba(255, 255, 255, 0.88);
+  --border-subtle: rgba(148, 163, 184, 0.24);
+  --border-selection: rgba(59, 130, 246, 0.65);
+
+  --highlight-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96),
+                        inset 0 -1px 0 rgba(195, 209, 241, 0.45);
+  --shadow-window: 0 28px 72px rgba(72, 92, 145, 0.16), 0 8px 24px rgba(100, 120, 180, 0.09);
+  --shadow-card: 0 12px 32px rgba(82, 102, 152, 0.11), 0 2px 8px rgba(82, 102, 152, 0.05);
+  --shadow-float: 0 16px 36px rgba(67, 89, 148, 0.18);
+
+  /* テキスト色 */
+  --text-primary: #101828;
+  --text-secondary: #344054;
+  --text-muted: #667085;
+
+  /* アクセント（アイスブルー × Reverb Lab エメラルド） */
+  --accent-blue: #3b82f6;
+  --accent-blue-soft: rgba(59, 130, 246, 0.14);
+  --accent-mint: #10b981;
+  --accent-mint-deep: #059669;
+  --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #3b82f6 38%, #10b981 100%);
+  --iridescent-border: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(191, 219, 254, 0.72), rgba(221, 214, 254, 0.78), rgba(167, 243, 208, 0.74));
+
+  /* スライダー・波形 */
+  --track-bg: rgba(148, 163, 184, 0.25);
+  --wave-base: rgba(100, 116, 139, 0.35);
+  --wave-played: #3b82f6;
+  --wave-clean: #10b981;
+  --tooltip-bg: rgba(255, 255, 255, 0.98);
+  --tooltip-text: #101828;
+}
+
+/* ── ダークモード（動画 UI/UX Studio 準拠 Obsidian Micro-Glass） ── */
+[data-theme="dark"] {
+  --bg-canvas: #09090b;
+  --bg-gradient: radial-gradient(circle at 20% 10%, rgba(52, 211, 153, 0.08) 0%, transparent 40%),
+                 radial-gradient(circle at 82% 20%, rgba(96, 165, 250, 0.09) 0%, transparent 42%),
+                 linear-gradient(180deg, #09090b 0%, #0d0d12 100%);
+  --bg-grid-color: rgba(255, 255, 255, 0.035);
+
+  --glass-window: rgba(17, 17, 20, 0.88);
+  --glass-surface: rgba(24, 24, 29, 0.86);
+  --glass-surface-strong: rgba(31, 31, 38, 0.95);
+  --glass-elevated: rgba(34, 34, 42, 0.94);
+  --glass-pill: rgba(39, 39, 46, 0.88);
+  --glass-inset: rgba(255, 255, 255, 0.04);
+
+  --border-glass: rgba(255, 255, 255, 0.11);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-selection: rgba(96, 165, 250, 0.72);
+
+  --highlight-specular: inset 0 1px 0 rgba(255, 255, 255, 0.11),
+                        inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --shadow-window: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 20px 44px rgba(0, 0, 0, 0.68);
+
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+
+  --accent-blue: #60a5fa;
+  --accent-blue-soft: rgba(96, 165, 250, 0.18);
+  --accent-mint: #34d399;
+  --accent-mint-deep: #10b981;
+  --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+  --iridescent-border: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(96, 165, 250, 0.24), rgba(52, 211, 153, 0.2));
+
+  --track-bg: rgba(255, 255, 255, 0.14);
+  --wave-base: rgba(161, 161, 170, 0.34);
+  --wave-played: #60a5fa;
+  --wave-clean: #34d399;
+  --tooltip-bg: rgba(24, 24, 29, 0.99);
+  --tooltip-text: #fafafa;
+
+  --signal-ok: #34d399;
+  --signal-warn: #fbbf24;
+  --signal-danger: #f87171;
+}
