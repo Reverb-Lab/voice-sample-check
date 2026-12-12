@@ -247,6 +247,7 @@ test("同梱の実声サンプル WAV が有効であり、診断スコア向上
 test("HTMLのCSPが connect-src 'self' であり、innerHTML/eval等の禁止構文を含まない", () => {
   const html = fs.readFileSync(path.resolve("index.html"), "utf8");
   const appJs = fs.readFileSync(path.resolve("js/app.js"), "utf8");
+  assert.ok(html.includes("ぼいカルテ"), "日本語タイトル ぼいカルテ がありません");
   assert.ok(html.includes("connect-src 'self'"), "CSP connect-src 'self' がありません");
   assert.ok(!html.includes("innerHTML") && !appJs.includes("innerHTML"), "innerHTML禁止違反");
   assert.ok(!appJs.includes("eval("), "eval禁止違反");
