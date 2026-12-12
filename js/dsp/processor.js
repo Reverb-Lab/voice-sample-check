@@ -182,7 +182,7 @@ export function applyDynamicPlosiveGuard(samples, sampleRate, cfg) {
 }
 
 /**
- * ヒスノイズ除去（3.5kHz デュアルバンド方式）：ぼいポケの実績ある手法を応用し、3.5kHz未満の声の芯は無傷で残し高域ノイズだけを下げる。
+ * ヒスノイズ除去（3.5kHz デュアルバンド方式）：位相整合した3.5kHzクロスオーバー分割により、3.5kHz未満の声の芯は無傷で残し高域ノイズだけを下げる。
  * samples: 1チャンネル波形(Float32Array), sampleRate: Hz, cfg: hissReduction設定 → 戻り値: 処理後Float32Array
  */
 export function applyDualBandHissReduction(samples, sampleRate, cfg) {
