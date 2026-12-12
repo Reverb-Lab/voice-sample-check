@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>voice-sample-check | ボイスサンプル品質ドクター（完全無料・ブラウザ完結）</title>
   <meta name="description" content="録ったボイスサンプルの音量(LUFS)・音割れ・ノイズ・無音長・歯擦音・破裂音を3秒で色分け診断。声が潰れない数値調整つきの3大ノイズ除去とWAV書き出しまで外部送信ゼロで完結する無料OSSツール。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b82f6'/%3E%3Cpath d='M16 32h6l4-12 6 24 6-18 4 6h6' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -32,16 +32,26 @@
             <span class="dot-green"></span>
           </div>
           <div class="brand-titles">
-            <div class="brand-kicker">Reverb Lab Open Source Studio</div>
-            <h1 class="brand-title">voice-sample-check — ボイスサンプル品質ドクター</h1>
-            <p class="brand-subtitle">推奨数値 vs 現状を信号機カラーで診断し、声を潰さず歯擦音・破裂音・ヒスを整える無料スタジオ</p>
+            <div class="brand-title-row">
+              <h1 class="brand-title">voice-sample-check</h1>
+              <span class="brand-tag">品質ドクター</span>
+            </div>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <span class="privacy-pill" title="connect-src 'none' により音声は一切外部へ送信されません">
+          <span class="privacy-pill">
             <span class="privacy-dot" aria-hidden="true"></span>
-            外部送信ゼロ・ローカル完結
+            外部送信ゼロ
+            <button
+              type="button"
+              class="info-tip-btn"
+              aria-label="ローカル完結のしくみ"
+              data-tip-tag="プライバシー保護"
+              data-tip-title="音声は端末の外へ一切出ません"
+              data-tip-body="音声の診断もノイズ除去も、すべてブラウザの中の作業机だけで完結します。通信ルール（CSP: connect-src 'self'）により外部サイトへの送信経路自体を遮断しています。"
+              data-tip-points="録音音声のアップロード送信なし|サンプル再生用ファイルのみ同一サイト内から読込|登録不要・完全無料OSS（MIT）"
+            >ⓘ</button>
           </span>
           <button id="btn-theme-switch" type="button" class="theme-switch" aria-label="ライト／ダークテーマを切り替える">
             <span id="theme-switch-orb" class="theme-switch-orb" aria-hidden="true">☀</span>
@@ -76,18 +86,27 @@
         </nav>
 
         <div class="main-column">
-          <!-- Step 1: アップロード ＆ デモ3秒体験 -->
+          <!-- Step 1: アップロード ＆ 実声サンプルで3秒体験 -->
           <section id="section-upload" class="glass-card selection-anchor">
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 1</span>
-                <h2 class="section-title">ボイスサンプルを入れる（または3秒お試し）</h2>
+                <h2 class="section-title">音声を入れる</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="Step 1の使い方と対応形式"
+                  data-tip-tag="STEP 1 ガイド"
+                  data-tip-title="ボイスサンプルをドロップするだけ"
+                  data-tip-body="録った音声を左の枠へ落とすだけで、用途に合わせた推奨数値と信号機カラー（緑・黄・赤）ですぐに診断します。"
+                  data-tip-points="対応形式：WAV / MP3 / M4A / AAC / OGG / FLAC|安全上限：50MB以下・5分以内|用途タブで応募標準・SNS・ナレーション基準を切替"
+                >ⓘ</button>
               </div>
               <div id="preset-segmented" class="spring-segmented" role="group" aria-label="用途別の推奨基準">
                 <div class="spring-segmented-thumb" aria-hidden="true"></div>
-                <button type="button" data-value="sample" class="is-selected">サンプル応募標準</button>
-                <button type="button" data-value="sns">X・YouTube投稿</button>
-                <button type="button" data-value="narration">ナレーション納品</button>
+                <button type="button" data-value="sample" class="is-selected">応募標準</button>
+                <button type="button" data-value="sns">SNS投稿</button>
+                <button type="button" data-value="narration">ナレーション</button>
               </div>
             </div>
 
@@ -96,21 +115,18 @@
                 <input id="audio-file-input" type="file" accept="audio/*,.wav,.wave,.mp3,.m4a,.ogg,.flac" class="is-hidden" />
                 <div class="upload-pill-badge">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                  <span>ここに音声をドロップ（またはクリック）</span>
+                  <span>音声ファイルをドロップ</span>
                 </div>
-                <div class="upload-meta">
-                  対応形式：WAV / MP3 / M4A 等（上限 50MB・5分以内）<br />
-                  ファイルはパソコン・スマホの外へ一切送信されません
-                </div>
+                <div class="upload-meta">WAV / MP3 / M4A（最大 50MB・5分）</div>
               </div>
 
               <div class="demo-launch-panel">
                 <div>
-                  <h3>手元に音声がなくても3秒で体験</h3>
-                  <p>「冒頭無音長め・部屋のヒス音・サ行の刺さり・パ行の吹かれ」を含むテスト音声をブラウザ内で生成し、診断と除去の前後を聴き比べできます。</p>
+                  <h3>実声サンプルで3秒体験</h3>
+                  <p>立花律のスタジオ収録ボイス（軽微な部屋ノイズ状態）</p>
                 </div>
                 <button id="btn-demo-sample" type="button" class="btn-magnetic btn-primary">
-                  ▶ サンプル音源で3秒体験
+                  ▶ サンプルで試す
                 </button>
               </div>
             </div>
@@ -120,7 +136,7 @@
               <div class="radar-ring" aria-hidden="true"></div>
               <div>
                 <strong id="radar-status-text">音声をスキャンしています…</strong>
-                <p class="section-desc">LUFS・トゥルーピーク・ノイズフロア・歯擦音・破裂音・無音長を計測中</p>
+                <p class="section-desc">品質7項目を計測中</p>
               </div>
             </div>
           </section>
@@ -130,10 +146,17 @@
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 2</span>
-                <h2 class="section-title">推奨数値 vs 現状の品質診断</h2>
-                <button type="button" class="info-tip-btn" data-tip="緑（合格）が理想値、黄（要調整）は軽く整えると安心、赤（危険）は応募前に直した方が良いサインです。">ⓘ</button>
+                <h2 class="section-title">品質チェック（推奨 vs 現状）</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="診断の見方"
+                  data-tip-tag="見方のガイド"
+                  data-tip-title="信号機カラーで直す箇所だけ把握"
+                  data-tip-body="数字に慣れていなくても、まずは赤と黄のカードだけ見ればOK。各カードの「ⓘ」で意味と直し方3ステップが読めます。"
+                  data-tip-points="緑（合格）：そのまま提出できる推奨レンジ|黄（要調整）：軽く整えるとさらに聴きやすい|赤（危険）：提出前に調整をおすすめするサイン"
+                >ⓘ</button>
               </div>
-              <p class="section-desc">下の整音スタジオを調整すると、改善後の数値へリアルタイム連動します</p>
             </div>
 
             <div class="summary-strip">
@@ -150,9 +173,9 @@
               </div>
 
               <div class="summary-counts">
-                <span id="count-ok" class="signal-chip signal-chip--ok">緑・合格 0</span>
-                <span id="count-warn" class="signal-chip signal-chip--warn">黄・要調整 0</span>
-                <span id="count-danger" class="signal-chip signal-chip--danger">赤・危険 0</span>
+                <span id="count-ok" class="signal-chip signal-chip--ok">緑 0</span>
+                <span id="count-warn" class="signal-chip signal-chip--warn">黄 0</span>
+                <span id="count-danger" class="signal-chip signal-chip--danger">赤 0</span>
               </div>
             </div>
 
@@ -164,25 +187,33 @@
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 3</span>
-                <h2 class="section-title">問題箇所の波形ピン（クリックで即その秒数を再生）</h2>
-                <button type="button" class="info-tip-btn" data-tip="波形の上にある丸いピンをクリックすると、その0.35秒前からすぐ再生して耳で確かめられます。">ⓘ</button>
+                <h2 class="section-title">波形ピンで耳確認</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="波形ピンの使い方"
+                  data-tip-tag="耳確認のコツ"
+                  data-tip-title="ピンを押すと0.35秒前から即再生"
+                  data-tip-body="波形の上の丸いピンや下の時刻チップを押すと、トラブル疑いの少し前からすぐ再生できます。After（整音後）とBefore（元）を聴き比べて確かめられます。"
+                  data-tip-points="Before：整音する前の元の声|After：ノイズ除去後の声|Delta：削り取ったノイズ成分だけの音"
+                >ⓘ</button>
               </div>
 
               <div id="listen-segmented" class="spring-segmented" role="group" aria-label="試聴モード切替">
                 <div class="spring-segmented-thumb" aria-hidden="true"></div>
-                <button type="button" data-value="before">元の声 (Before)</button>
+                <button type="button" data-value="before">元 (Before)</button>
                 <button type="button" data-value="after" class="is-selected">整音後 (After)</button>
-                <button type="button" data-value="delta">削った音だけ (Delta)</button>
+                <button type="button" data-value="delta">削った音 (Delta)</button>
               </div>
             </div>
 
             <div class="waveform-wrap">
               <canvas id="waveform-canvas" aria-label="音声の波形と問題箇所のピン"></canvas>
               <div class="pin-legend">
-                <span class="pin-legend-item"><span class="pin-dot pin-dot--sibilance"></span>歯擦音（サ行刺さり）</span>
-                <span class="pin-legend-item"><span class="pin-dot pin-dot--plosive"></span>破裂音（パ行吹かれ）</span>
-                <span class="pin-legend-item"><span class="pin-dot pin-dot--click"></span>リップノイズ疑い（要耳確認）</span>
-                <span class="pin-legend-item"><span class="pin-dot pin-dot--clip"></span>音割れ（0dB付近）</span>
+                <span class="pin-legend-item"><span class="pin-dot pin-dot--sibilance"></span>歯擦音</span>
+                <span class="pin-legend-item"><span class="pin-dot pin-dot--plosive"></span>破裂音</span>
+                <span class="pin-legend-item"><span class="pin-dot pin-dot--click"></span>リップ疑い</span>
+                <span class="pin-legend-item"><span class="pin-dot pin-dot--clip"></span>音割れ</span>
               </div>
             </div>
 
@@ -194,21 +225,29 @@
             <div class="section-head">
               <div class="section-title-wrap">
                 <span class="section-step-badge">STEP 4</span>
-                <h2 class="section-title">声が潰れない 3大ノイズ除去スタジオ</h2>
-                <button type="button" class="info-tip-btn" data-tip="『Delta（削った音だけ）』ボタンを押して、人間の言葉が混ざっていなければ声が潰れていない証拠です。">ⓘ</button>
+                <h2 class="section-title">3大ノイズ除去</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="声質保護とDeltaチェックの解説"
+                  data-tip-tag="声質保護ガイド"
+                  data-tip-title="声が潰れていないか確認するコツ"
+                  data-tip-body="強いノイズ除去は声まで痩せさせます。このスタジオは安全ロックと声質保護メーターで声の芯（300Hz〜3.5kHz）を守ります。"
+                  data-tip-points="Delta（削った音）を再生し、言葉が混ざらなければ安全|保護率 95%以上（緑）なら元の声の艶のまま自然|音量そろえ比較ONで「大きくなった錯覚」を防止"
+                >ⓘ</button>
               </div>
 
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <label class="toggle-switch" title="ONにすると整音前後で音量が小さくなった錯覚を防ぎます">
                   <input id="chk-match-loudness" type="checkbox" checked />
-                  <span>音量そろえ比較</span>
+                  <span>音量そろえ</span>
                 </label>
-                <button id="btn-suggest-safe" type="button" class="btn-magnetic btn-glass btn-sm">安全おすすめ値へ</button>
+                <button id="btn-suggest-safe" type="button" class="btn-magnetic btn-glass btn-sm">安全おすすめ値</button>
                 <button id="btn-reset-params" type="button" class="btn-magnetic btn-glass btn-sm">初期値</button>
               </div>
             </div>
 
-            <p id="cleaner-after-summary" class="section-desc" style="margin-bottom:14px;">設定を動かすとリアルタイムで数値と保護率を再計算します。</p>
+            <p id="cleaner-after-summary" class="section-desc" style="margin-bottom:14px;">--</p>
 
             <div class="cleaner-layout">
               <!-- 左：動画由来の呼吸する声質保護オーブ（Breath Orb） -->
@@ -216,12 +255,23 @@
                 <div id="breath-orb-visual" class="breath-orb-visual" data-level="ok">
                   <div>
                     <div id="breath-orb-pct" class="breath-orb-pct">100%</div>
-                    <div class="breath-orb-label">声の芯 保護率</div>
+                    <div class="breath-orb-label">声の芯 保護</div>
                   </div>
                 </div>
-                <span id="breath-orb-badge" class="signal-chip signal-chip--ok">声質保護：安全</span>
-                <p id="breath-orb-msg" class="metric-message">声の芯（300Hz〜3.5kHz）を保ったままノイズだけを抑えます。</p>
-                <span id="breath-orb-air" class="upload-meta">高域の自然さ: 100% / 波形一致: 100%</span>
+                <div class="metric-name-row" style="justify-content:center;">
+                  <span id="breath-orb-badge" class="signal-chip signal-chip--ok">安全</span>
+                  <button
+                    id="btn-breath-tip"
+                    type="button"
+                    class="info-tip-btn"
+                    aria-label="声質保護率の詳細"
+                    data-tip-tag="声質保護モニター"
+                    data-tip-title="声の芯(300Hz〜3.5kHz)保持率"
+                    data-tip-body="処理前後の声の芯の残り具合と波形の一致度を計算しています。95%以上が推奨です。"
+                    data-tip-points="95%以上：声の艶を保ったままノイズだけ低減|88〜94%：少しこもり注意。Deltaで声の混入を確認|88%未満：削りすぎ警報。スライダーを緩めてください"
+                  >ⓘ</button>
+                </div>
+                <span id="breath-orb-air" class="upload-meta">高域 100% / 一致 100%</span>
               </aside>
 
               <!-- 右：3大ノイズ除去 ＋ 任意安全調整 -->
@@ -231,7 +281,15 @@
                   <div class="dsp-module-head">
                     <div class="dsp-module-title">
                       <span>歯擦音除去</span>
-                      <button type="button" class="info-tip-btn" data-tip="常に高音を消すのではなく、サ行が刺さった一瞬だけ『飛び出た釘をそっと押す』ように抑えます。">ⓘ</button>
+                      <button
+                        type="button"
+                        class="info-tip-btn"
+                        aria-label="歯擦音除去の解説"
+                        data-tip-tag="ディエッサー"
+                        data-tip-title="サ行の刺さりだけを瞬間ケア"
+                        data-tip-body="常に高音を消すのではなく、サ行が耳に刺さった一瞬だけ『飛び出た釘をそっと押す』ように抑えます。"
+                        data-tip-points="平常時の声の明るさや抜け感はそのまま維持|舌足らず防止のため初期ロック上限 -6dB"
+                      >ⓘ</button>
                     </div>
                     <label class="toggle-switch">
                       <input id="chk-deesser" type="checkbox" checked />
@@ -241,7 +299,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-deesser-freq">狙う高さ（中心周波数）</label>
+                      <label for="rng-deesser-freq">中心周波数</label>
                       <span id="rng-deesser-freq-val" class="slider-val">6800 Hz</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -252,7 +310,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-deesser-thresh">かかり始める強さ</label>
+                      <label for="rng-deesser-thresh">反応ライン</label>
                       <span id="rng-deesser-thresh-val" class="slider-val">-24 dB</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -271,7 +329,7 @@
                   </div>
 
                   <div class="safety-lock-row">
-                    <span>舌足らず防止ロック（推奨 -6dB迄）</span>
+                    <span>安全ロック（-6dB迄）</span>
                     <label class="toggle-switch">
                       <input id="chk-deesser-unlock" type="checkbox" />
                       <span>解除</span>
@@ -283,8 +341,16 @@
                 <div class="dsp-module">
                   <div class="dsp-module-head">
                     <div class="dsp-module-title">
-                      <span>破裂音（吹かれ）除去</span>
-                      <button type="button" class="info-tip-btn" data-tip="普段の温かい低音には触れず、パ・バ行で『ボフッ』と風が当たった瞬間だけ傘を差して逃がします。">ⓘ</button>
+                      <span>破裂音除去</span>
+                      <button
+                        type="button"
+                        class="info-tip-btn"
+                        aria-label="破裂音除去の解説"
+                        data-tip-tag="ポップガード補整"
+                        data-tip-title="パ行の『ボフッ』だけ傘を差す"
+                        data-tip-body="普段の温かい低音には触れず、マイクに息が強く当たった瞬間だけ超低音の風圧を逃がします。"
+                        data-tip-points="声の胴鳴りが痩せないイベント連動設計|ゼロ位相処理で音の輪郭ズレを防止"
+                      >ⓘ</button>
                     </div>
                     <label class="toggle-switch">
                       <input id="chk-plosive" type="checkbox" checked />
@@ -294,7 +360,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-plosive-cutoff">低音カット高さ</label>
+                      <label for="rng-plosive-cutoff">低音カット</label>
                       <span id="rng-plosive-cutoff-val" class="slider-val">110 Hz</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -305,7 +371,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-plosive-sens">反応の敏感さ</label>
+                      <label for="rng-plosive-sens">反応感度</label>
                       <span id="rng-plosive-sens-val" class="slider-val">65 %</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -315,7 +381,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-plosive-strength">抑える強さ</label>
+                      <label for="rng-plosive-strength">抑え強さ</label>
                       <span id="rng-plosive-strength-val" class="slider-val">75 %</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -329,7 +395,15 @@
                   <div class="dsp-module-head">
                     <div class="dsp-module-title">
                       <span>ヒスノイズ除去</span>
-                      <button type="button" class="info-tip-btn" data-tip="3.5kHz未満の声の母音（芯）には一切触れず、無音に近い隙間の『サーッ』という高音だけを静かに下げます。">ⓘ</button>
+                      <button
+                        type="button"
+                        class="info-tip-btn"
+                        aria-label="ヒスノイズ除去の解説"
+                        data-tip-tag="デュアルバンド"
+                        data-tip-title="無音隙間の『サーッ』音だけ低減"
+                        data-tip-body="3.5kHz未満の声の母音（芯）には一切触れず、無音に近い隙間の高域ヒスノイズだけを静かに下げます。"
+                        data-tip-points="ケロケロ防止のため初期ロック上限 -8dB|声が鳴っている間は子音を傷つけず自動で素通り"
+                      >ⓘ</button>
                     </div>
                     <label class="toggle-switch">
                       <input id="chk-hiss" type="checkbox" checked />
@@ -339,7 +413,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-hiss-red">ノイズ抑え幅</label>
+                      <label for="rng-hiss-red">抑え幅</label>
                       <span id="rng-hiss-red-val" class="slider-val">5.5 dB</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -350,7 +424,7 @@
 
                   <div class="slider-field">
                     <div class="slider-head">
-                      <label for="rng-hiss-smooth">戻りのなめらかさ</label>
+                      <label for="rng-hiss-smooth">戻りの滑らかさ</label>
                       <span id="rng-hiss-smooth-val" class="slider-val">45 ms</span>
                     </div>
                     <div class="elastic-range-wrap">
@@ -359,7 +433,7 @@
                   </div>
 
                   <div class="safety-lock-row">
-                    <span>ケロケロ防止ロック（推奨 -8dB迄）</span>
+                    <span>安全ロック（-8dB迄）</span>
                     <label class="toggle-switch">
                       <input id="chk-hiss-unlock" type="checkbox" />
                       <span>解除</span>
@@ -367,7 +441,7 @@
                   </div>
 
                   <div class="safety-lock-row" style="margin-top:auto;">
-                    <span>安全リミッター自動音量調整（-15 LUFS寄せ）</span>
+                    <span>安全音量調整 (-15.5 LUFS)</span>
                     <label class="toggle-switch">
                       <input id="chk-autolevel" type="checkbox" />
                       <span>ON</span>
@@ -378,15 +452,21 @@
             </div>
           </section>
 
-          <!-- Step 5: WAV書き出し ＆ 次のステップ（静かな導線） -->
+          <!-- Step 5: WAV書き出し -->
           <section id="section-export" class="glass-card is-hidden">
             <div class="export-row">
-              <div>
-                <div class="section-title-wrap">
-                  <span class="section-step-badge">STEP 5</span>
-                  <h2 class="section-title">整音したボイスサンプルを WAV で保存</h2>
-                </div>
-                <p class="section-desc" style="margin-top:4px;">元のサンプルレートを保ったまま、非圧縮の高音質 WAV でローカル生成します。</p>
+              <div class="section-title-wrap">
+                <span class="section-step-badge">STEP 5</span>
+                <h2 class="section-title">WAV 保存</h2>
+                <button
+                  type="button"
+                  class="info-tip-btn"
+                  aria-label="WAV書き出し仕様"
+                  data-tip-tag="書き出し"
+                  data-tip-title="非圧縮のままローカル保存"
+                  data-tip-body="元のサンプルレートを保ったまま、劣化のないWAVファイルとしてブラウザ内で組み立てて保存します。"
+                  data-tip-points="16bit：SNS・応募フォーム向けの汎用形式|24bit：クライアント制作現場向けの標準形式"
+                >ⓘ</button>
               </div>
 
               <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -396,33 +476,21 @@
                   <button type="button" data-value="24">24bit WAV</button>
                 </div>
                 <button id="btn-download-wav" type="button" class="btn-magnetic btn-primary">
-                  ↓ 整音済み WAV をダウンロード
+                  ↓ 整音済み WAV を保存
                 </button>
               </div>
             </div>
           </section>
 
-          <!-- README末尾と統一された静かな次の一手導線（FACTS.md 準拠） -->
-          <section class="glass-card">
-            <div class="section-title-wrap">
-              <h2 class="section-title">次のステップ（必要な方だけ）</h2>
+          <!-- 控えめな関連ツール案内（FACTS.md 準拠） -->
+          <footer class="next-strip" aria-label="次のステップ">
+            <span class="next-strip-label">次のステップ（必要な方だけ）</span>
+            <div class="next-strip-links">
+              <a class="next-chip" href="https://voifolio.reverb-lab.com" target="_blank" rel="noopener noreferrer">ぼいフォリオ <em>フリー ¥0〜</em></a>
+              <a class="next-chip" href="https://voilog.reverb-lab.com" target="_blank" rel="noopener noreferrer">ぼいログ <em>基本無料</em></a>
+              <a class="next-chip" href="https://voilab.reverb-lab.com" target="_blank" rel="noopener noreferrer">ぼいラボ <em>永年無料</em></a>
             </div>
-            <p class="section-desc" style="margin-top:4px;">今録った1本の品質チェック・整音はこのツールだけで完結します。</p>
-            <div class="next-steps-grid">
-              <a class="next-link-card" href="https://voifolio.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>ぼいフォリオ（VoiFolio）</strong>
-                <span>仕上がったサンプルを「声の名刺」や9:16 PDFにして10分でまとめる（フリー ¥0〜）</span>
-              </a>
-              <a class="next-link-card" href="https://voilog.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>ぼいログ（VoiLog）</strong>
-                <span>日々の練習記録や案件スケジュール・録り直しの振り返りを続ける（基本無料）</span>
-              </a>
-              <a class="next-link-card" href="https://voilab.reverb-lab.com" target="_blank" rel="noopener noreferrer">
-                <strong>ぼいラボ（VoiLab）</strong>
-                <span>ひとりで練習を続けるのがしんどいときの「あなたのいい声研究所」（永年無料）</span>
-              </a>
-            </div>
-          </section>
+          </footer>
         </div>
       </div>
     </div>

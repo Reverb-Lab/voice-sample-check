@@ -138,72 +138,185 @@ export function showToast(message) {
 }
 
 /**
- * 専門用語横の「ⓘ」ボタンを押すと例え話解説が出るツールチップ管理を初期化する。
- * textContent だけを使い、画面の端ではみ出さないよう位置を自動補正する。
+ * 専門用語横の「ⓘ」ボタンを押す・カーソルを合わせると、ゆとりあるガラス説明カードを表示する。
+ * XSS（悪意あるHTML差し込み）を防ぐため textContent のみを使い、PCホバー・スマホボトムシートに対応する。
  */
 export function initInfoTooltips() {
+  let backdrop = document.getElementById("cv-info-backdrop");
+  if (!backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.id = "cv-info-backdrop";
+    backdrop.className = "info-card-backdrop is-hidden";
+    document.body.appendChild(backdrop);
+  }
+
   let popover = document.getElementById("cv-info-popover");
   if (!popover) {
     popover = document.createElement("div");
     popover.id = "cv-info-popover";
     popover.className = "info-tip-popover is-hidden";
-    popover.setAttribute("role", "tooltip");
+    popover.setAttribute("role", "dialog");
+    popover.setAttribute("aria-modal", "false");
     document.body.appendChild(popover);
   }
 
   let activeTrigger = null;
   let pinned = false;
   let lastOpenedMs = 0;
+  let hoverCloseTimer = 0;
 
+  const cancelHoverClose = () => {
+    if (hoverCloseTimer) {
+      clearTimeout(hoverCloseTimer);
+      hoverCloseTimer = 0;
+    }
+  };
+
+  // 表示中のカードを閉じ、ボタンの展開状態やスマホ用背景幕も片付ける
   const hide = () => {
-    popover.classList.remove("is-open");
+    cancelHoverClose();
+    if (activeTrigger) activeTrigger.setAttribute("aria-expanded", "false");
+    popover.classList.remove("is-open", "is-mobile-sheet");
     popover.classList.add("is-hidden");
+    backdrop.classList.remove("is-open");
+    backdrop.classList.add("is-hidden");
     activeTrigger = null;
     pinned = false;
   };
 
+  const scheduleHoverClose = () => {
+    if (pinned) return;
+    cancelHoverClose();
+    hoverCloseTimer = setTimeout(() => {
+      if (!pinned) hide();
+    }, 160);
+  };
+
+  // タグ・タイトル・本文・箇条書きを安全な DOM 操作（textContentのみ）でガラスカードに組み立てる
+  const renderCardContent = (btn) => {
+    const title = btn.dataset.tipTitle || "";
+    const tag = btn.dataset.tipTag || "";
+    const body = btn.dataset.tipBody || btn.dataset.tip || "";
+    const rawPoints = btn.dataset.tipPoints || "";
+    const points = rawPoints ? rawPoints.split("|").map((s) => s.trim()).filter(Boolean) : [];
+    if (!title && !body && points.length === 0) return false;
+
+    popover.textContent = "";
+    const head = document.createElement("div");
+    head.className = "info-card-head";
+
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "info-card-title-group";
+    if (tag) {
+      const tagEl = document.createElement("span");
+      tagEl.className = "info-card-tag";
+      tagEl.textContent = tag;
+      titleGroup.appendChild(tagEl);
+    }
+    if (title) {
+      const titleEl = document.createElement("h4");
+      titleEl.className = "info-card-title";
+      titleEl.textContent = title;
+      titleGroup.appendChild(titleEl);
+    }
+    head.appendChild(titleGroup);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "info-card-close";
+    closeBtn.setAttribute("aria-label", "説明カードを閉じる");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      hide();
+    });
+    head.appendChild(closeBtn);
+    popover.appendChild(head);
+
+    if (body) {
+      const bodyEl = document.createElement("p");
+      bodyEl.className = "info-card-body";
+      bodyEl.textContent = body;
+      popover.appendChild(bodyEl);
+    }
+
+    if (points.length > 0) {
+      const list = document.createElement("ul");
+      list.className = "info-card-points";
+      points.forEach((pt) => {
+        const li = document.createElement("li");
+        li.textContent = pt;
+        list.appendChild(li);
+      });
+      popover.appendChild(list);
+    }
+    return true;
+  };
+
+  // スマホ時は画面下シート、PC時はボタン近傍に画面からはみ出さない位置で表示する
   const show = (btn, pin = false) => {
-    const text = btn.dataset.tip || "";
-    if (!text) return;
+    cancelHoverClose();
+    if (!renderCardContent(btn)) return;
+    if (activeTrigger && activeTrigger !== btn) {
+      activeTrigger.setAttribute("aria-expanded", "false");
+    }
+
     activeTrigger = btn;
     pinned = pin;
     lastOpenedMs = Date.now();
-    popover.textContent = text;
+    btn.setAttribute("aria-expanded", "true");
+
+    const isMobile = window.innerWidth <= 640;
     popover.classList.remove("is-hidden");
+    popover.classList.toggle("is-mobile-sheet", isMobile);
 
-    const rect = btn.getBoundingClientRect();
-    const pRect = popover.getBoundingClientRect();
-    const pad = 10;
-    let left = rect.left + rect.width / 2 - pRect.width / 2;
-    left = Math.max(pad, Math.min(window.innerWidth - pRect.width - pad, left));
-    let top = rect.bottom + 8;
-    if (top + pRect.height > window.innerHeight - pad) {
-      top = Math.max(pad, rect.top - pRect.height - 8);
+    if (isMobile) {
+      popover.style.left = "";
+      popover.style.top = "";
+      backdrop.classList.remove("is-hidden");
+      requestAnimationFrame(() => backdrop.classList.add("is-open"));
+    } else {
+      backdrop.classList.remove("is-open");
+      backdrop.classList.add("is-hidden");
+      const rect = btn.getBoundingClientRect();
+      const pRect = popover.getBoundingClientRect();
+      const pad = 12;
+      let left = rect.left + rect.width / 2 - pRect.width / 2;
+      left = Math.max(pad, Math.min(window.innerWidth - pRect.width - pad, left));
+      let top = rect.bottom + 10;
+      if (top + pRect.height > window.innerHeight - pad) {
+        top = Math.max(pad, rect.top - pRect.height - 10);
+      }
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
     }
-
-    popover.style.left = `${Math.round(left)}px`;
-    popover.style.top = `${Math.round(top)}px`;
-    popover.classList.add("is-open");
+    requestAnimationFrame(() => popover.classList.add("is-open"));
   };
 
-  // イベント委譲：後からカードが増えてもすべての .info-tip-btn で動く
+  // PCホバーブリッジ：ボタンや説明カード上にカーソルがある間は閉じない
+  popover.addEventListener("pointerenter", cancelHoverClose);
+  popover.addEventListener("pointerleave", scheduleHoverClose);
+  backdrop.addEventListener("click", hide);
+
   document.addEventListener("pointerover", (e) => {
+    if (e.pointerType === "touch") return;
     const btn = e.target.closest(".info-tip-btn");
     if (!btn || pinned) return;
     show(btn, false);
   });
 
   document.addEventListener("pointerout", (e) => {
+    if (e.pointerType === "touch") return;
     const btn = e.target.closest(".info-tip-btn");
     if (!btn || pinned) return;
-    hide();
+    if (popover.contains(e.relatedTarget)) return;
+    scheduleHoverClose();
   });
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".info-tip-btn");
     if (btn) {
       e.stopPropagation();
-      // ホバー直後のタップで即閉じてしまう現象を防ぐ
       if (activeTrigger === btn && pinned && Date.now() - lastOpenedMs > 180) {
         hide();
       } else {
@@ -216,8 +329,12 @@ export function initInfoTooltips() {
     }
   });
 
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeTrigger) hide();
+  });
+
   window.addEventListener("scroll", () => {
-    if (activeTrigger) hide();
+    if (activeTrigger && !pinned) hide();
   }, { passive: true });
 }
 

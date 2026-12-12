@@ -2,6 +2,8 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
 import {
   ampToDb,
@@ -221,4 +223,31 @@ test("16bit と 24bit WAV のエンコード／デコード往復が正確であ
     const tol = bitDepth === 24 ? 1e-5 : 1e-4;
     assert.ok(maxDiff < tol, `${bitDepth}bit WAV誤差過大: ${maxDiff}`);
   }
+});
+
+test("同梱の実声サンプル WAV が有効であり、診断スコア向上と声質保護95%以上を満たす", () => {
+  const wavPath = path.resolve("assets/demo-voice.wav");
+  assert.ok(fs.existsSync(wavPath), "assets/demo-voice.wav が見つかりません");
+
+  const buf = fs.readFileSync(wavPath);
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  const { channels, sampleRate, bitDepth } = decodeWav(ab);
+  assert.equal(sampleRate, 48000);
+  assert.equal(bitDepth, 16);
+  assert.ok(channels[0].length > 48000 * 4, "実声サンプル尺が短すぎます");
+
+  const before = analyzeVoiceSample(channels, sampleRate, "sample");
+  const params = suggestSafeParams(before);
+  const res = processVoiceSample(channels, sampleRate, params, "sample");
+  assert.ok(res.afterAnalysis.score > before.score, `スコア改善なし: ${before.score} -> ${res.afterAnalysis.score}`);
+  assert.equal(res.voiceProtection.status, "ok");
+  assert.ok(res.voiceProtection.protectionPct >= 95);
+});
+
+test("HTMLのCSPが connect-src 'self' であり、innerHTML/eval等の禁止構文を含まない", () => {
+  const html = fs.readFileSync(path.resolve("index.html"), "utf8");
+  const appJs = fs.readFileSync(path.resolve("js/app.js"), "utf8");
+  assert.ok(html.includes("connect-src 'self'"), "CSP connect-src 'self' がありません");
+  assert.ok(!html.includes("innerHTML") && !appJs.includes("innerHTML"), "innerHTML禁止違反");
+  assert.ok(!appJs.includes("eval("), "eval禁止違反");
 });

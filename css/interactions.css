@@ -1176,12 +1176,89 @@ input[type="range"].studio-range {
   accent-color: var(--accent-mint);
 }
 
-/* ── ⓘ 例え話ツールチップ ── */
+/* ── スッキリ表示用ヘッダータグ＆最下部控えめリンク帯 ── */
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-blue-soft);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.next-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--radius-card);
+  background: var(--glass-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.next-strip-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.next-strip-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.next-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-pill);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+}
+
+.next-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-selection);
+}
+
+.next-chip em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--accent-mint-deep);
+}
+
+[data-theme="dark"] .next-chip em {
+  color: var(--accent-mint);
+}
+
+/* ── ⓘ 余白つきフロストガラス説明カード（PCホバー・スマホタップ両対応） ── */
 .info-tip-btn {
+  position: relative;
   display: inline-grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 1px solid var(--border-subtle);
   background: var(--glass-pill);
@@ -1191,29 +1268,174 @@ input[type="range"].studio-range {
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+}
+
+.info-tip-btn::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.info-tip-btn:hover,
+.info-tip-btn[aria-expanded="true"] {
+  transform: translateY(-1px);
+  border-color: var(--border-selection);
+  background: var(--accent-blue-soft);
+}
+
+.info-tip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  height: auto;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.info-card-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.info-card-backdrop.is-open {
+  opacity: 1;
 }
 
 .info-tip-popover {
   position: fixed;
-  z-index: 100;
-  max-width: 290px;
-  padding: 11px 13px;
-  border-radius: 14px;
-  background: var(--tooltip-bg);
-  color: var(--tooltip-text);
-  border: 1px solid var(--border-selection);
-  box-shadow: var(--shadow-float);
-  font-size: 12.5px;
-  line-height: 1.55;
+  z-index: 120;
+  width: min(352px, calc(100vw - 24px));
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 24px 60px rgba(30, 41, 59, 0.16), 0 0 0 1px rgba(59, 130, 246, 0.16), var(--highlight-specular);
   pointer-events: auto;
   opacity: 0;
-  transform: translateY(4px) scale(0.97);
-  transition: opacity 0.16s ease, transform 0.16s var(--ease-spring);
+  transform: translateY(6px) scale(0.96);
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-spring);
+}
+
+[data-theme="dark"] .info-tip-popover {
+  background: rgba(24, 24, 30, 0.94);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(96, 165, 250, 0.26);
 }
 
 .info-tip-popover.is-open {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.info-tip-popover.is-mobile-sheet {
+  left: 12px !important;
+  right: 12px !important;
+  top: auto !important;
+  bottom: 18px;
+  width: calc(100vw - 24px);
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.info-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.info-card-title-group {
+  min-width: 0;
+}
+
+.info-card-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-blue-soft);
+  color: var(--accent-blue);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.info-card-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.info-card-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--glass-inset);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.info-card-close:hover {
+  background: var(--accent-blue-soft);
+  color: var(--text-primary);
+}
+
+.info-card-body {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+.info-card-points {
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.info-card-points li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.info-card-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-mint);
 }
 
 /* ── 動画由来「Toast」スプリング通知 ── */

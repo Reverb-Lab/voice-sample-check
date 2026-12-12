@@ -53,10 +53,11 @@ export function detectAcousticEvents(mono, sampleRate) {
     return { sibilanceEvents: [], plosiveEvents: [], clickEvents: [] };
   }
 
-  // 1. 歯擦音（5.5k〜8.5kHz）と声の芯（300〜3.5kHz）と吹かれ帯域（20〜120Hz）をそれぞれ分離する
+  // 1. 歯擦音（5.5k〜8.5kHz）と声の芯（300〜3.5kHz）と吹かれ帯域（80Hz以下の超低音風圧）を分離する
+  // ※ 男性の声の基音（95〜130Hz）を吹かれと誤認しないよう、80Hz以下だけを破裂音センサーとして見る
   const sibBand = applyBiquad(mono, createBiquadCoeffs("bandpass", sampleRate, 6800, 1.35));
   const coreBand = applyBiquad(mono, createBiquadCoeffs("bandpass", sampleRate, 1100, 0.75));
-  const lowBand = applyBiquad(mono, createBiquadCoeffs("lowpass", sampleRate, 115, 0.707));
+  const lowBand = applyBiquad(mono, createBiquadCoeffs("lowpass", sampleRate, 80, 0.707));
   const clickBand = applyBiquad(mono, createBiquadCoeffs("highpass", sampleRate, 2800, 0.707));
 
   const win15 = Math.max(1, Math.round(sampleRate * 0.015)); // 15ms窓
@@ -91,16 +92,16 @@ export function detectAcousticEvents(mono, sampleRate) {
     lowRmsArr.push({ rms: lowRms, peak: lPeak });
   }
 
-  // 歯擦音判定：6.8kHz帯が一定以上(-31dBFS超)大きく、かつ声の芯よりも刺さりが目立つ駒を拾う
+  // 歯擦音判定：6.8kHz帯が一定以上(-27dBFS超)大きく、かつ声の芯より刺さりが目立つ瞬間を拾う
   for (let f = 0; f < sibRmsArr.length; f += 1) {
     const sibDb = ampToDb(sibRmsArr[f]);
     const ratio = sibRmsArr[f] / (coreRmsArr[f] + 1e-5);
-    if (sibDb > -31 && ratio > 0.56) {
+    if (sibDb > -27 && ratio > 0.65) {
       sibilanceRaw.push(f * 0.01);
     }
   }
 
-  // 破裂音判定：前後150msの平均低域より10dB以上急に飛び出し、かつ-25dBFS以上の強い吹かれを拾う
+  // 破裂音判定：前後150msの平均超低域より10dB以上急に飛び出し、かつ-20dBFS以上の強い風圧吹かれだけを拾う
   for (let f = 0; f < lowRmsArr.length; f += 1) {
     let localSum = 0;
     let cnt = 0;
@@ -113,7 +114,7 @@ export function detectAcousticEvents(mono, sampleRate) {
     const baseLowDb = ampToDb(cnt > 0 ? localSum / cnt : 1e-5);
     const currLowDb = ampToDb(lowRmsArr[f].peak);
     const ratioToCore = lowRmsArr[f].rms / (coreRmsArr[f] + 1e-5);
-    if (currLowDb > -25 && currLowDb - baseLowDb > 10 && ratioToCore > 0.65) {
+    if (currLowDb > -20 && currLowDb - baseLowDb > 10 && ratioToCore > 0.85) {
       plosiveRaw.push(f * 0.01);
     }
   }

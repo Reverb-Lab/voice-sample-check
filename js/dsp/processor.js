@@ -51,8 +51,8 @@ export function suggestSafeParams(analysis) {
     deEsser: {
       enabled: true,
       freqHz: 6800,
-      thresholdDb: raw.sibilanceCount >= 4 ? -28 : -25,
-      maxReductionDb: raw.sibilanceCount >= 4 ? 5.8 : raw.sibilanceCount >= 1 ? 5.0 : 2.5,
+      thresholdDb: raw.sibilanceCount >= 4 ? -32 : raw.sibilanceCount >= 1 ? -30 : -26,
+      maxReductionDb: raw.sibilanceCount >= 4 ? 6.0 : raw.sibilanceCount >= 1 ? 5.6 : 2.5,
       unlockLimit: false
     },
     plosiveGuard: {
@@ -63,14 +63,14 @@ export function suggestSafeParams(analysis) {
     },
     hissReduction: {
       enabled: true,
-      reductionDb: raw.noiseFloorDb > -52 ? 7.5 : raw.noiseFloorDb > -60 ? 6.0 : 3.5,
+      reductionDb: raw.noiseFloorDb > -52 ? 7.8 : raw.noiseFloorDb > -60 ? 6.5 : 3.5,
       smoothnessMs: 48,
       unlockLimit: false
     },
     autoLevel: {
-      enabled: raw.lufs < -19.5 || raw.truePeakDb > -0.4,
+      enabled: raw.lufs < -18.5 || raw.truePeakDb > -0.4,
       targetLufs: -15.5,
-      ceilingDb: -1.0
+      ceilingDb: -1.4
     }
   };
 }
@@ -117,11 +117,11 @@ export function applyDynamicDeEsser(samples, sampleRate, cfg) {
     if (env > threshAmp) {
       const overDb = ampToDb(env) - cfg.thresholdDb;
       // しきい値を超えた分だけ段階的に減衰させ、最大 maxRed dB で頭打ちにする
-      const reductionDb = Math.min(maxRed, overDb * 0.85);
+      const reductionDb = Math.min(maxRed, overDb * 1.15);
       targetGain = Math.max(minGain, dbToAmp(-reductionDb));
     }
 
-    gain = targetGain < gain ? 0.85 * gain + 0.15 * targetGain : 0.992 * gain + 0.008 * targetGain;
+    gain = targetGain < gain ? 0.65 * gain + 0.35 * targetGain : 0.992 * gain + 0.008 * targetGain;
     // base = samples[i] - s なので、s * (gain - 1) を足すだけで計算誤差なく差し替えられる
     out[i] = samples[i] + s * (gain - 1);
   }
@@ -138,8 +138,8 @@ export function applyDynamicPlosiveGuard(samples, sampleRate, cfg) {
     return new Float32Array(samples);
   }
 
-  // 吹かれ感知用の超低域(115Hz以下)と、中域基準(300Hz以上)、そして切り替え先のゼロ位相ハイパス音を作る
-  const subLow = applyBiquad(samples, createBiquadCoeffs("lowpass", sampleRate, 115, 0.707));
+  // 吹かれ感知用の超低域(85Hz以下)と、中域基準(900Hz周辺)、そして切り替え先のゼロ位相ハイパス音を作る
+  const subLow = applyBiquad(samples, createBiquadCoeffs("lowpass", sampleRate, 85, 0.707));
   const midCore = applyBiquad(samples, createBiquadCoeffs("bandpass", sampleRate, 900, 0.8));
   // ゼロ位相フィルタで音のタイミングズレをなくし、吹かれの瞬間だけ低音を深くカットする
   const cleanHighPassed = applyZeroPhaseBiquad(
@@ -225,8 +225,9 @@ export function applyDualBandHissReduction(samples, sampleRate, cfg) {
 
   highFrameDbs.sort((a, b) => a - b);
   const floorDb = highFrameDbs[Math.min(highFrameDbs.length - 1, Math.floor(highFrameDbs.length * 0.1))];
-  // 高域ノイズ床より少し上までをノイズ領域、それより大きい声の子音は100%素通りさせる
-  const kneeTopDb = floorDb + 9.0;
+  // 高域ノイズ床+3dB以下は無音隙間ノイズとしてフルに下げ、+3dB〜+12dBを滑らかにつなぐことで声の子音を守る
+  const kneeBottomDb = floorDb + 3.0;
+  const kneeTopDb = floorDb + 12.0;
   const minGain = dbToAmp(-maxRed);
 
   const atkCoef = Math.exp(-1 / Math.max(1, sampleRate * 0.004));
@@ -245,8 +246,10 @@ export function applyDualBandHissReduction(samples, sampleRate, cfg) {
     const envDb = ampToDb(highEnv, -120);
 
     let targetGain = 1;
-    if (envDb < kneeTopDb) {
-      // ノイズ床に近いほど最大抑え幅まで静かに下げ、子音が立ち上がったらすぐ元へ戻す
+    if (envDb <= kneeBottomDb) {
+      targetGain = minGain;
+    } else if (envDb < kneeTopDb) {
+      // ノイズ床に近づくほど設定した抑え幅まで静かに下げ、子音が立ち上がったらすぐ元へ戻す
       const t = Math.max(0, Math.min(1, (kneeTopDb - envDb) / 9.0));
       targetGain = 1 - t * (1 - minGain);
     }
@@ -378,26 +381,45 @@ export function evaluateVoiceProtection(origChannels, procChannels, sampleRate, 
 
 /**
  * 3大ノイズ除去パイプラインを一括実行し、Before/After数値比較・Delta（差分音）・試聴用ゲイン整合係数を返す。
+ * 音量調整(autoLevel)を先に掛けたあとで歯擦音・破裂音・ヒス除去を通すことで、後段でノイズが持ち上がる逆転を防ぐ。
  * channels: 原音チャンネル配列, sampleRate: Hz, params: 調整パラメータ, presetKey: 用途プリセット → 戻り値: 処理結果オブジェクト
  */
 export function processVoiceSample(channels, sampleRate, params = DEFAULT_CLEANER_PARAMS, presetKey = "sample") {
-  // 各チャンネルへ順番に（1. 破裂音ガード → 2. 歯擦音ディエッサー → 3. デュアルバンドヒス除去）を通す
-  let processed = channels.map((ch) => {
+  // 1. まず音量が小さすぎる場合のみ安全リミッター付きレベル調整を行い、整音の土台を揃える（OFFなら原音のまま）
+  const workingChannels = params.autoLevel?.enabled
+    ? applySafeAutoLevel(channels, sampleRate, params.autoLevel)
+    : channels;
+
+  // 2. 土台波形に対して（破裂音ガード → 歯擦音ディエッサー → デュアルバンドヒス除去）を順に通す
+  const limitCeiling = dbToAmp(params.autoLevel?.ceilingDb ?? -1.4);
+  const processed = workingChannels.map((ch) => {
     const step1 = applyDynamicPlosiveGuard(ch, sampleRate, params.plosiveGuard);
     const step2 = applyDynamicDeEsser(step1, sampleRate, params.deEsser);
     const step3 = applyDualBandHissReduction(step2, sampleRate, params.hissReduction);
+    // インターサンプルピーク（波と波の間の飛び出し）でも -1.0 dBTP を超えないよう優しく天井を守る
+    if (params.autoLevel?.enabled) {
+      const safeOut = new Float32Array(step3.length);
+      for (let i = 0; i < step3.length; i += 1) {
+        let v = step3[i];
+        if (Math.abs(v) > limitCeiling * 0.85) {
+          const knee = limitCeiling * 0.85;
+          const head = limitCeiling - knee;
+          const sign = v >= 0 ? 1 : -1;
+          v = sign * (knee + head * Math.tanh((Math.abs(v) - knee) / Math.max(1e-5, head)));
+        }
+        safeOut[i] = Math.max(-limitCeiling, Math.min(limitCeiling, v));
+      }
+      return safeOut;
+    }
     return step3;
   });
 
-  // 任意の安全レベル調整（OFFならそのまま）
-  processed = applySafeAutoLevel(processed, sampleRate, params.autoLevel);
-
-  // 削った音だけ聴く（Delta = 原音 - 処理後）を作る
-  const deltaChannels = channels.map((orig, chIdx) => {
+  // 3. 削った音だけ聴く（Delta = 整音前の基準波形 - 処理後）を作る（autoLevel OFF時は原音 - 処理後と厳密一致）
+  const deltaChannels = workingChannels.map((baseCh, chIdx) => {
     const proc = processed[chIdx];
-    const diff = new Float32Array(orig.length);
-    for (let i = 0; i < orig.length; i += 1) {
-      diff[i] = orig[i] - proc[i];
+    const diff = new Float32Array(baseCh.length);
+    for (let i = 0; i < baseCh.length; i += 1) {
+      diff[i] = baseCh[i] - proc[i];
     }
     return diff;
   });

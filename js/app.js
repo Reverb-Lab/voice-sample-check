@@ -3,7 +3,7 @@
 import { mixToMono, buildWaveformPeaks } from "./dsp/audio-math-bridge.js";
 import { PRESETS, analyzeVoiceSample } from "./dsp/analyzer.js";
 import { DEFAULT_CLEANER_PARAMS, processVoiceSample, suggestSafeParams } from "./dsp/processor.js";
-import { encodeWav, generateDemoSample } from "./dsp/wav-codec.js";
+import { encodeWav, decodeWav } from "./dsp/wav-codec.js";
 import {
   drawWaveformCanvas,
   initElasticAndNotchSliders,
@@ -234,29 +234,49 @@ async function handleUploadedFile(file) {
 }
 
 /**
- * 外部ファイル不要のデモサンプル音声（約7.2秒）をメモリ上で合成し、即座に診断・整音画面を開く。
+ * 同梱の実声サンプル（./assets/demo-voice.wav）をローカル通信で読み込み、即座に診断・整音画面を開く。
+ * withToast: 完了通知を出すかどうか → 戻り値: Promise<void>
  */
-function loadDemoAudio(withToast = true) {
+async function loadDemoAudio(withToast = true) {
   stopPlayback();
-  const applyDemo = () => {
-    const demo = generateDemoSample(48000);
-    state.fileName = demo.fileName;
-    state.sampleRate = demo.sampleRate;
-    state.originalChannels = demo.channels;
-    state.durationSec = demo.channels[0].length / demo.sampleRate;
-    state.playOffsetSec = 0;
-
-    runFullAnalysisAndClean(withToast ? "デモ音源の診断＆安全おすすめ整音をセットしました" : "");
-    toggleRadarScan(false);
-  };
-
-  if (!withToast) {
-    applyDemo();
-    return;
+  if (withToast) {
+    toggleRadarScan(true, "実声サンプルを読み込んで診断スキャン中…");
   }
 
-  toggleRadarScan(true, "サンプル音源を合成して診断スキャン中…");
-  setTimeout(applyDemo, 260);
+  try {
+    const res = await fetch("./assets/demo-voice.wav");
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const ab = await res.arrayBuffer();
+    let sampleRate = 48000;
+    let channels;
+    try {
+      const decodedWav = decodeWav(ab);
+      sampleRate = decodedWav.sampleRate;
+      channels = decodedWav.channels;
+    } catch {
+      const ctx = ensureAudioContext();
+      const decoded = await ctx.decodeAudioData(ab.slice(0));
+      sampleRate = decoded.sampleRate;
+      channels = [];
+      for (let ch = 0; ch < decoded.numberOfChannels; ch += 1) {
+        channels.push(new Float32Array(decoded.getChannelData(ch)));
+      }
+    }
+
+    state.fileName = "tachibana_narration_sample_raw.wav";
+    state.sampleRate = sampleRate;
+    state.originalChannels = channels;
+    state.durationSec = channels[0].length / sampleRate;
+    state.playOffsetSec = 0;
+
+    runFullAnalysisAndClean(withToast ? "実声サンプルの診断＆安全おすすめ整音をセットしました" : "");
+    toggleRadarScan(false);
+  } catch {
+    toggleRadarScan(false);
+    showToast("デモ実声の読込に失敗しました。ローカルサーバ経由で開くか音声ファイルをドロップしてください");
+  }
 }
 
 /**
@@ -341,13 +361,14 @@ function renderDiagnosticSummary() {
   }
 
   const active = after || before;
-  setText("count-ok", `緑・合格 ${active.counts.ok}`);
-  setText("count-warn", `黄・要調整 ${active.counts.warn}`);
-  setText("count-danger", `赤・危険 ${active.counts.danger}`);
+  setText("count-ok", `緑 ${active.counts.ok}`);
+  setText("count-warn", `黄 ${active.counts.warn}`);
+  setText("count-danger", `赤 ${active.counts.danger}`);
 }
 
 /**
  * 7項目の「推奨数値 vs 現状数値」比較カードを生成する（DOM API のみで構築）。
+ * デフォルト画面をスッキリ保つため、詳細診断コメントと直し方3ステップは「ⓘ」ガラス説明カード内へ収める。
  */
 function renderMetricCards() {
   const grid = document.getElementById("metrics-grid");
@@ -366,7 +387,7 @@ function renderMetricCards() {
     el.className = "metric-card tilt-card";
     el.dataset.level = displayCard.level;
 
-    // 上部：項目名 ＋ ⓘ解説ボタン ＋ 信号機バッジ
+    // 上部：項目名 ＋ ⓘガラス解説カードボタン ＋ 信号機バッジ
     const top = document.createElement("div");
     top.className = "metric-top";
 
@@ -380,8 +401,11 @@ function renderMetricCards() {
     const tipBtn = document.createElement("button");
     tipBtn.type = "button";
     tipBtn.className = "info-tip-btn";
-    tipBtn.dataset.tip = card.tip;
-    tipBtn.setAttribute("aria-label", `${card.title}のわかりやすい解説`);
+    tipBtn.dataset.tipTag = badgeTextMap[displayCard.level] || "診断解説";
+    tipBtn.dataset.tipTitle = card.title;
+    tipBtn.dataset.tipBody = `${displayCard.message}（${card.tip}）`;
+    tipBtn.dataset.tipPoints = card.fixSteps.join("|");
+    tipBtn.setAttribute("aria-label", `${card.title}の解説と直し方`);
     tipBtn.textContent = "ⓘ";
 
     nameRow.append(h3, tipBtn);
@@ -392,7 +416,7 @@ function renderMetricCards() {
 
     top.append(nameRow, badge);
 
-    // 中部：現状（Before/After） vs 推奨数値の横並び比較ボックス
+    // 中部：現在値（整音前後） vs 推奨数値の横並び比較ボックス
     const compareBox = document.createElement("div");
     compareBox.className = "metric-compare-box";
 
@@ -410,7 +434,7 @@ function renderMetricCards() {
     const colRec = document.createElement("div");
     const lblRec = document.createElement("span");
     lblRec.className = "metric-col-label";
-    lblRec.textContent = "推奨の目安";
+    lblRec.textContent = "推奨レンジ";
     const valRec = document.createElement("span");
     valRec.className = "metric-col-value is-after";
     valRec.textContent = card.recommendedText;
@@ -427,27 +451,7 @@ function renderMetricCards() {
     fill.style.width = `${displayCard.barPct}%`;
     track.appendChild(fill);
 
-    // メッセージ
-    const msg = document.createElement("p");
-    msg.className = "metric-message";
-    msg.textContent = displayCard.message;
-
-    // 具体的な直し方3手順（折りたたみ）
-    const guide = document.createElement("div");
-    guide.className = "metric-guide";
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.textContent = "直し方3ステップを見る";
-    const ol = document.createElement("ol");
-    card.fixSteps.forEach((step) => {
-      const li = document.createElement("li");
-      li.textContent = step;
-      ol.appendChild(li);
-    });
-    details.append(summary, ol);
-    guide.appendChild(details);
-
-    el.append(top, compareBox, track, msg, guide);
+    el.append(top, compareBox, track);
     grid.appendChild(el);
   });
 }
@@ -508,8 +512,12 @@ function renderProtectionOrb() {
   if (orb) orb.dataset.level = prot.status;
   setText("breath-orb-pct", `${prot.protectionPct}%`);
   setText("breath-orb-badge", prot.label);
-  setText("breath-orb-msg", prot.message);
-  setText("breath-orb-air", `高域の自然さ: ${prot.airRatioPct}% / 波形一致: ${prot.coreCorrelation}%`);
+  setText("breath-orb-air", `高域 ${prot.airRatioPct}% / 一致 ${prot.coreCorrelation}%`);
+
+  const breathTip = document.getElementById("btn-breath-tip");
+  if (breathTip) {
+    breathTip.dataset.tipBody = prot.message;
+  }
 
   const badge = document.getElementById("breath-orb-badge");
   if (badge) {
@@ -656,7 +664,7 @@ function renderCleanerNumbers() {
 
   setText(
     "cleaner-after-summary",
-    `整音ビフォー→アフター：ノイズ ${before.noiseFloorDb} → ${after.noiseFloorDb} dBFS ／ 歯擦音 ${before.sibilanceCount} → ${after.sibilanceCount}箇所 ／ 破裂音 ${before.plosiveCount} → ${after.plosiveCount}箇所`
+    `ノイズ ${before.noiseFloorDb} → ${after.noiseFloorDb} dBFS ・ 音量 ${before.lufs} → ${after.lufs} LUFS ・ 歯擦音 ${before.sibilanceCount} → ${after.sibilanceCount} ・ 破裂音 ${before.plosiveCount} → ${after.plosiveCount}`
   );
 }
 
@@ -858,7 +866,7 @@ function bindDockNavigation() {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         document.getElementById("section-upload")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast("まず『デモ音源で3秒体験』か音声ドロップをお試しください");
+        showToast("まず『サンプルで試す』か音声ドロップをお試しください");
       }
     });
   });
