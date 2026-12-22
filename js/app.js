@@ -900,7 +900,7 @@ function bindExportControls() {
     a.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 3000);
-    showToast(`「${dlName}」を書き出しました（外部送信ゼロ）`);
+    showToast(`「${dlName}」を書き出しました。録音データや音声は外部送信されないので安心して使えます。`);
   });
 }
 

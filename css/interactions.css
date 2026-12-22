@@ -172,19 +172,29 @@ body {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
+/* プライバシー安心表記ピル（27文字の統一文言が狭い幅でも折り返して収まる設計） */
 .privacy-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
+  max-width: 100%;
   border-radius: var(--radius-pill);
   background: var(--signal-ok-bg);
   border: 1px solid var(--signal-ok-border);
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.4;
+}
+
+.privacy-pill-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .privacy-dot {
@@ -193,6 +203,11 @@ body {
   border-radius: 50%;
   background: var(--signal-ok);
   box-shadow: 0 0 8px var(--signal-ok);
+  flex-shrink: 0;
+}
+
+.privacy-pill .info-tip-btn {
+  flex-shrink: 0;
 }
 
 /* ── 動画由来「Theme Switch」（太陽⇄月モーフィング） ── */
@@ -1538,6 +1553,27 @@ input[type="range"].studio-range {
     align-items: flex-start;
     gap: 8px;
     width: 100%;
+  }
+
+  /* モバイル幅（360px〜）では安心表記ピルを全幅カード状にして折り返し・ボタン被りを防ぐ */
+  .topbar-actions {
+    width: 100%;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .privacy-pill {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 14px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .privacy-pill-text {
+    flex: 1 1 auto;
   }
 
   .workspace-grid {

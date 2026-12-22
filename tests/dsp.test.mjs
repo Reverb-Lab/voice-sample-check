@@ -244,11 +244,52 @@ test("同梱の実声サンプル WAV が有効であり、診断スコア向上
   assert.ok(res.voiceProtection.protectionPct >= 95);
 });
 
-test("HTMLのCSPが connect-src 'self' であり、innerHTML/eval等の禁止構文を含まない", () => {
+test("HTMLのCSPが最小ホワイトリスト構成で統一表記を満たし、innerHTML/eval等の禁止構文を含まない", () => {
   const html = fs.readFileSync(path.resolve("index.html"), "utf8");
+  const css = fs.readFileSync(path.resolve("css/interactions.css"), "utf8");
   const appJs = fs.readFileSync(path.resolve("js/app.js"), "utf8");
+  const readme = fs.readFileSync(path.resolve("README.md"), "utf8");
+  const unifiedNotice = "録音データや音声は外部送信されないので安心して使えます。";
+
   assert.ok(html.includes("ぼいカルテ"), "日本語タイトル ぼいカルテ がありません");
   assert.ok(html.includes("connect-src 'self'"), "CSP connect-src 'self' がありません");
+
+  // CSP の許可ドメインをホワイトリストで厳密検証する（訪問者数計測用の Cloudflare Web Analytics のみ許可）
+  const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+  assert.ok(cspMatch, "Content-Security-Policy の meta タグが見つかりません");
+  const directives = new Map(
+    cspMatch[1]
+      .split(";")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => {
+        const [name, ...values] = part.split(/\s+/);
+        return [name, values];
+      })
+  );
+  assert.deepEqual(directives.get("default-src"), ["'self'"], "default-src が 'self' のみになっていません");
+  assert.deepEqual(
+    directives.get("script-src"),
+    ["'self'", "https://static.cloudflareinsights.com"],
+    "script-src に許可外ドメインが含まれています"
+  );
+  assert.deepEqual(
+    directives.get("connect-src"),
+    ["'self'", "https://cloudflareinsights.com"],
+    "connect-src に許可外ドメインが含まれています"
+  );
+  assert.deepEqual(directives.get("object-src"), ["'none'"], "object-src が 'none' になっていません");
+  assert.deepEqual(directives.get("base-uri"), ["'self'"], "base-uri が 'self' になっていません");
+  assert.deepEqual(directives.get("form-action"), ["'none'"], "form-action が 'none' になっていません");
+
+  // 統一表記と360px幅対応クラスの存在を確認し、旧表記の混在を防ぐ
+  assert.ok(html.includes(unifiedNotice), "index.html に統一プライバシー表記がありません");
+  assert.ok(appJs.includes(unifiedNotice), "js/app.js に統一プライバシー表記がありません");
+  assert.ok(readme.includes(unifiedNotice), "README.md に統一プライバシー表記がありません");
+  assert.equal(html.includes("外部送信ゼロ"), false, "index.html に旧表記『外部送信ゼロ』が残っています");
+  assert.equal(appJs.includes("外部送信ゼロ"), false, "js/app.js に旧表記『外部送信ゼロ』が残っています");
+  assert.ok(css.includes(".privacy-pill-text"), "CSS に .privacy-pill-text の折り返し調整がありません");
+
   assert.ok(!html.includes("innerHTML") && !appJs.includes("innerHTML"), "innerHTML禁止違反");
   assert.ok(!appJs.includes("eval("), "eval禁止違反");
 });
